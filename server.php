@@ -6,8 +6,9 @@ use DG\Pohoda\McpToolCallGuard;
 use DG\Pohoda\McpTools;
 use DG\Pohoda\MServerController;
 use DG\Pohoda\PohodaClient;
-use Mcp\Capability\Registry\ReferenceHandler;
-use Mcp\Server;
+use Mcp\Server\Capability\Registry\Container;
+use Mcp\Server\Capability\Registry\ReferenceHandler;
+use Mcp\Server\Server;
 use Mcp\Server\Session\InMemorySessionStore;
 use Mcp\Server\Transport\StdioTransport;
 
@@ -25,7 +26,7 @@ if ($exePath && $configName) {
 	$client->setController(new MServerController($exePath, $configName));
 }
 
-$container = new Mcp\Capability\Registry\Container;
+$container = new Container;
 $container->set(McpTools::class, new McpTools($client));
 
 $server = Server::builder()
@@ -54,14 +55,4 @@ $server = Server::builder()
 	->setDiscovery(__DIR__ . '/src', ['.'], namePatterns: ['*Tools.php'])
 	->build();
 
-// fgets() on a pipe silent for about 13.5 hours reports a false EOF on Windows, which would end the server
-$server->run(new class extends StdioTransport {
-	protected function processInput(): void
-	{
-		$read = [STDIN];
-		$write = $except = null;
-		if (stream_select($read, $write, $except, 0, 50000) > 0) {
-			parent::processInput();
-		}
-	}
-});
+$server->run(new StdioTransport);

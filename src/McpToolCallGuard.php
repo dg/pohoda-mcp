@@ -2,8 +2,8 @@
 
 namespace DG\Pohoda;
 
-use Mcp\Capability\Registry\{ElementReference, ReferenceHandlerInterface};
-use Mcp\Exception\ToolCallException;
+use Mcp\Server\Capability\Registry\{ElementReference, ReferenceHandlerInterface};
+use Mcp\Server\Exception\ToolCallException;
 use function sprintf;
 
 

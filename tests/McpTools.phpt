@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 use DG\Pohoda\{McpTools, PohodaClient, Response};
-use Mcp\Exception\ToolCallException;
+use Mcp\Server\Exception\ToolCallException;
 use Tester\Assert;
 
 require __DIR__ . '/bootstrap.php';

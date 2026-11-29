@@ -2,9 +2,9 @@
 
 namespace DG\Pohoda;
 
-use Mcp\Capability\Attribute\{McpResource, McpTool, Schema};
-use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
+use Mcp\Server\Capability\Attribute\{McpResource, McpTool, Schema};
+use Mcp\Server\Exception\ToolCallException;
 use function count, is_array;
 use const JSON_PRETTY_PRINT, JSON_UNESCAPED_UNICODE;
 
