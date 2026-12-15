@@ -196,6 +196,7 @@ class McpTools
 	 * @param string $partnerName Company/person name (use when not linking via partnerId)
 	 * @param string $date Invoice date (YYYY-MM-DD)
 	 * @param string $partnerIco Company ID (ICO)
+	 * @param string $partnerDic Tax ID (DIC)
 	 * @param string $partnerStreet Street address
 	 * @param string $partnerCity City
 	 * @param string $partnerZip ZIP code
@@ -250,12 +251,13 @@ class McpTools
 		float $currencyRate = 0,
 		string $note = '',
 		string $intNote = '',
+		string $partnerDic = '',
 	): string
 	{
 		return self::json($this->assertOk($this->client->createInvoice(
 			compact(
-				'type', 'partnerName', 'date', 'partnerIco', 'partnerStreet', 'partnerCity', 'partnerZip', 'partnerId',
-				'text', 'symVar', 'dateDue', 'dateTax', 'dateAccounting', 'paymentType', 'accountIds', 'accounting',
+				'type', 'partnerName', 'date', 'partnerIco', 'partnerDic', 'partnerStreet', 'partnerCity', 'partnerZip',
+				'partnerId', 'text', 'symVar', 'dateDue', 'dateTax', 'dateAccounting', 'paymentType', 'accountIds', 'accounting',
 				'classificationVAT', 'centre', 'activity', 'contract', 'currency', 'currencyRate', 'note', 'intNote',
 			),
 			$items,

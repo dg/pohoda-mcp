@@ -31,6 +31,19 @@ test('documents wrap company and ico', function () {
 });
 
 
+test('inline partner carries ico and dic', function () {
+	Assert::same(
+		['typ:address' => ['typ:company' => 'Firma', 'typ:ico' => '12345678', 'typ:dic' => 'CZ12345678']],
+		Assert::with(PohodaClient::class, fn() => self::buildPartnerIdentity([
+			'partnerName' => 'Firma',
+			'partnerIco' => '12345678',
+			'partnerDic' => 'CZ12345678',
+			'partnerStreet' => '',
+		])),
+	);
+});
+
+
 test('an unknown invoice type is refused instead of creating an invoice', function () {
 	$client = new PohodaClient('http://127.0.0.1:9', '12345678', 'Admin', '');
 	Assert::exception(

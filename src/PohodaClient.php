@@ -222,7 +222,7 @@ class PohodaClient
 
 
 	/**
-	 * @param array<string, mixed> $header  Keys: type, date, partnerName, partnerIco, etc.
+	 * @param array<string, mixed> $header  Keys: type, date, partnerName, partnerIco, partnerDic, etc.
 	 * @param list<array<string, mixed>> $items  Each: text, quantity, unit, unitPrice, vatRate, stockCode
 	 */
 	public function createInvoice(array $header, array $items = []): Response
@@ -477,6 +477,7 @@ class PohodaClient
 		return ['typ:address' => array_filter([
 			'typ:company' => $name,
 			'typ:ico' => $header['partnerIco'] ?? null,
+			'typ:dic' => $header['partnerDic'] ?? null,
 			'typ:street' => $header['partnerStreet'] ?? null,
 			'typ:city' => $header['partnerCity'] ?? null,
 			'typ:zip' => $header['partnerZip'] ?? null,
