@@ -32,7 +32,8 @@ Popisuje MCP server pro účetní software Pohoda (mServer XML API).
 
 - Agenda `invoice` vyžaduje atribut `invoiceType`, jinak mServer vrátí error
 - Typ faktury (`inv:invoiceTypeType`, stejný pro atribut výpisu i pro `inv:invoiceType` v hlavičce dokladu) má podle `invoice.xsd` víc hodnot: dobropis `issuedCreditNotice` a `receivedCreditNotice`, vrubopis, zálohová, proforma a další. Nástroje pouštějí faktury a dobropisy (`PohodaClient::InvoiceTypes`).
-- Dobropis proti mServeru zatím ověřený není: ani vystavení, ani výpis, ani to, že položky mají mít zápornou cenu (tak vypadá dobropis vystavený v Pohodě ručně).
+- Vystavení dobropisu (`issuedCreditNotice`) mServer verze 11808.4 nad jednotkou daňové evidence odmítl chybou 114 „Záznam nelze uložit. Nesprávný typ dokladu.“ (15. 12. 2026, záporné ceny, bez DPH); jestli projde jinde, ověřené není. Výpis s `invoiceType` `issuedInvoice` dobropis nevrací. Položky dobropisu mají zápornou cenu.
+- `partnerDic` u `create_invoice` proti mServeru ověřený není.
 - Vazbu dobropisu na původní fakturu schéma pro českou verzi nemá: `inv:originalDocumentNumber` je jen pro SK, `inv:originalDocument` slouží jako variabilní symbol při likvidaci
 - Agenda `addressbook` má `versionAttr` = `addressBookVersion` (camelCase), ostatní agendy mají `{agenda}Version`
 - Filtry pro doklady: id, dateFrom, dateTill, selectedCompanys, selectedIco, selectedNumbers, lastChanges
