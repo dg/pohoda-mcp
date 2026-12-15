@@ -83,7 +83,7 @@ class McpTools
 	public function listDocuments(
 		#[Schema(enum: self::DocumentAgendas)]
 		string $agenda,
-		#[Schema(enum: ['', 'issuedInvoice', 'receivedInvoice'], description: 'Required for invoice agenda')]
+		#[Schema(enum: ['', ...PohodaClient::InvoiceTypes], description: 'Required for invoice agenda')]
 		string $invoiceType = '',
 		int $id = 0,
 		string $dateFrom = '',

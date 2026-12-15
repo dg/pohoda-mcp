@@ -206,7 +206,7 @@ Doklady. Parametr `agenda` — jedna z následujících:
 | `offer` | nabídky | | | |
 | `enquiry` | poptávky | | | |
 
-\* Agenda `invoice` vyžaduje parametr `invoiceType`: `issuedInvoice` nebo `receivedInvoice`.
+\* Agenda `invoice` vyžaduje parametr `invoiceType`: `issuedInvoice`, `receivedInvoice`, pro dobropisy `issuedCreditNotice` nebo `receivedCreditNotice`.
 
 Filtry: `id`, `dateFrom`, `dateTill`, `company`, `ico`, `number`
 (přesná shoda celé hodnoty, ne substring), `lastChanges`
