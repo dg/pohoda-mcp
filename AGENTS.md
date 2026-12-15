@@ -32,7 +32,8 @@ Popisuje MCP server pro účetní software Pohoda (mServer XML API).
 
 - Agenda `invoice` vyžaduje atribut `invoiceType`, jinak mServer vrátí error
 - Typ faktury (`inv:invoiceTypeType`, stejný pro atribut výpisu i pro `inv:invoiceType` v hlavičce dokladu) má podle `invoice.xsd` víc hodnot: dobropis `issuedCreditNotice` a `receivedCreditNotice`, vrubopis, zálohová, proforma a další. Nástroje pouštějí faktury a dobropisy (`PohodaClient::InvoiceTypes`).
-- Vystavení dobropisu (`issuedCreditNotice`) mServer verze 11808.4 nad jednotkou daňové evidence odmítl chybou 114 „Záznam nelze uložit. Nesprávný typ dokladu.“ (15. 12. 2026, záporné ceny, bez DPH); jestli projde jinde, ověřené není. Výpis s `invoiceType` `issuedInvoice` dobropis nevrací. Položky dobropisu mají zápornou cenu.
+- Vystavení dobropisu (`issuedCreditNotice`) mServer verze 11808.4 nad jednotkou daňové evidence odmítl chybou 114 „Záznam nelze uložit. Nesprávný typ dokladu.“ (15. 12. 2026, záporné ceny, bez DPH); jestli projde jinde, ověřené není. Výpis s `invoiceType` `issuedInvoice` dobropis nevrací; výpis s `issuedCreditNotice` ověřený není. Položky dobropisu mají zápornou cenu.
+- Tatáž jednotka má účetní období do 31. 12. 2010: u dokladu s pozdějším datem vrací mServer varování 606 „Datum není z účetního období“. Je to jen varování, samo vystavení nezastaví.
 - `partnerDic` u `create_invoice` proti mServeru ověřený není.
 - Vazbu dobropisu na původní fakturu schéma pro českou verzi nemá: `inv:originalDocumentNumber` je jen pro SK, `inv:originalDocument` slouží jako variabilní symbol při likvidaci
 - Agenda `addressbook` má `versionAttr` = `addressBookVersion` (camelCase), ostatní agendy mají `{agenda}Version`
