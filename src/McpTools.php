@@ -186,11 +186,12 @@ class McpTools
 
 
 	/**
-	 * Create a new issued or received invoice in Pohoda.
+	 * Create a new issued or received invoice or credit notice in Pohoda.
 	 * Most invoices need only: type, partnerName (or partnerId), date, items. The remaining parameters are advanced.
 	 * Either link to an existing contact via partnerId, or supply partnerName/partnerIco/partnerStreet/etc. — not both.
+	 * A credit notice takes negative unit prices; name the credited invoice in text, mServer does not link the two.
 	 *
-	 * @param string $type issuedInvoice or receivedInvoice
+	 * @param string $type Invoice or credit notice, issued or received
 	 * @param list<array<string, mixed>> $items Invoice line items
 	 * @param string $partnerName Company/person name (use when not linking via partnerId)
 	 * @param string $date Invoice date (YYYY-MM-DD)
@@ -221,7 +222,7 @@ class McpTools
 		annotations: new ToolAnnotations(destructiveHint: false, idempotentHint: false, openWorldHint: true),
 	)]
 	public function createInvoice(
-		#[Schema(enum: ['issuedInvoice', 'receivedInvoice'])]
+		#[Schema(enum: PohodaClient::InvoiceTypes)]
 		string $type,
 		#[Schema(items: self::ItemSchema, minItems: 1, description: 'Invoice line items')]
 		array $items,

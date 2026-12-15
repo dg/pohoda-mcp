@@ -29,3 +29,13 @@ test('documents wrap company and ico', function () {
 		buildFilterData('invoice', ['company' => 'Firma', 'ico' => '12345678']),
 	);
 });
+
+
+test('an unknown invoice type is refused instead of creating an invoice', function () {
+	$client = new PohodaClient('http://127.0.0.1:9', '12345678', 'Admin', '');
+	Assert::exception(
+		fn() => $client->createInvoice(['type' => 'creditNote']),
+		InvalidArgumentException::class,
+		'Unknown invoice type: creditNote.%a%',
+	);
+});

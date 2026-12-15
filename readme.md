@@ -225,7 +225,7 @@ Adresář. Filtry: `id`, `company`, `ico`, `lastChanges`, `limit`.
 
 ### create_invoice
 
-Vytvoření vydané nebo přijaté faktury. Podporuje:
+Vytvoření vydané nebo přijaté faktury, případně dobropisu (`issuedCreditNotice`, `receivedCreditNotice`). Dobropis má položky se zápornou cenou a s původní fakturou ho mServer nesváže, její číslo proto patří do textu. Podporuje:
 - adresu partnera přímo nebo vazbu na adresář (`partnerId`)
 - variabilní symbol, datum splatnosti, datum zdanitelného plnění
 - předkontaci, způsob platby, bankovní účet

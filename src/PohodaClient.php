@@ -13,6 +13,8 @@ class PohodaClient
 	/********************* Agenda configuration ****************d*g**/
 
 
+	public const InvoiceTypes = ['issuedInvoice', 'issuedCreditNotice', 'receivedInvoice', 'receivedCreditNotice'];
+
 	private const AgendaNamespaces = [
 		'stock' => [
 			'listPrefix' => 'lStk',
@@ -225,10 +227,10 @@ class PohodaClient
 	 */
 	public function createInvoice(array $header, array $items = []): Response
 	{
-		$type = match ($header['type'] ?? '') {
-			'receivedInvoice' => 'receivedInvoice',
-			default => 'issuedInvoice',
-		};
+		$type = ($header['type'] ?? '') ?: 'issuedInvoice';
+		if (!in_array($type, self::InvoiceTypes, true)) {
+			throw new \InvalidArgumentException("Unknown invoice type: $type. Supported: " . implode(', ', self::InvoiceTypes));
+		}
 		$currency = $header['currency'] ?? '';
 
 		$invoiceHeader = array_filter([
