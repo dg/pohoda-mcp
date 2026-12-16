@@ -44,6 +44,14 @@ test('inline partner carries ico and dic', function () {
 });
 
 
+test('vat classification is given by its ids, or only by its type', function () {
+	$build = fn(string $value) => Assert::with(PohodaClient::class, fn() => self::buildClassificationVAT($value));
+	Assert::same(['typ:ids' => 'UD'], $build('UD'));
+	Assert::same(['typ:classificationVATType' => 'inland'], $build('inland'));
+	Assert::null($build(''));
+});
+
+
 test('an unknown invoice type is refused instead of creating an invoice', function () {
 	$client = new PohodaClient('http://127.0.0.1:9', '12345678', 'Admin', '');
 	Assert::exception(

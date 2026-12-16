@@ -234,13 +234,14 @@ class PohodaClient
 
 		$invoiceHeader = array_filter([
 			'inv:invoiceType' => $type,
+			'inv:number' => self::ids($header['numberSeries'] ?? ''),
 			'inv:symVar' => $header['symVar'] ?? null,
 			'inv:date' => $header['date'] ?? null,
 			'inv:dateTax' => $header['dateTax'] ?? null,
 			'inv:dateAccounting' => $header['dateAccounting'] ?? null,
 			'inv:dateDue' => $header['dateDue'] ?? null,
 			'inv:accounting' => self::ids($header['accounting'] ?? ''),
-			'inv:classificationVAT' => ($v = $header['classificationVAT'] ?? '') !== '' ? ['typ:classificationVATType' => $v] : null,
+			'inv:classificationVAT' => self::buildClassificationVAT($header['classificationVAT'] ?? ''),
 			'inv:text' => $header['text'] ?? null,
 			'inv:partnerIdentity' => self::buildPartnerIdentity($header),
 			'inv:paymentType' => self::buildPaymentType($header['paymentType'] ?? ''),
@@ -495,6 +496,20 @@ class PohodaClient
 		return in_array($paymentType, ['draft', 'cash', 'card', 'compensation'], true)
 			? ['typ:paymentType' => $paymentType]
 			: ['typ:ids' => $paymentType];
+	}
+
+
+	/**
+	 * @return array<string, string>|null
+	 */
+	private static function buildClassificationVAT(string $classification): ?array
+	{
+		if ($classification === '') {
+			return null;
+		}
+		return in_array($classification, ['inland', 'nonSubsume'], true)
+			? ['typ:classificationVATType' => $classification]
+			: ['typ:ids' => $classification];
 	}
 
 

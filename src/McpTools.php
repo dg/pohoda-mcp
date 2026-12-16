@@ -202,13 +202,14 @@ class McpTools
 	 * @param string $partnerZip ZIP code
 	 * @param int $partnerId Address book ID — links to an existing contact instead of inline partner fields
 	 * @param string $text Invoice description
+	 * @param string $numberSeries Numerical series IDS (e.g. "2601"); empty takes the default series of the agenda
 	 * @param string $symVar Variable symbol
 	 * @param string $dateDue Due date (YYYY-MM-DD)
 	 * @param string $dateTax Tax date (YYYY-MM-DD)
 	 * @param string $dateAccounting Accounting date (YYYY-MM-DD)
 	 * @param string $accountIds Bank account IDS (e.g. "KB")
 	 * @param string $accounting Pre-accounting IDS (e.g. "3FV")
-	 * @param string $classificationVAT VAT classification: inland, nonSubsume, etc.
+	 * @param string $classificationVAT VAT classification IDS (e.g. "UD"); a bare type inland or nonSubsume takes its first one
 	 * @param string $centre Centre IDS (e.g. "BRNO")
 	 * @param string $activity Activity IDS (e.g. "SLUZBY")
 	 * @param string $contract Contract IDS (e.g. "10Zak00002")
@@ -235,6 +236,7 @@ class McpTools
 		string $partnerZip = '',
 		int $partnerId = 0,
 		string $text = '',
+		string $numberSeries = '',
 		string $symVar = '',
 		string $dateDue = '',
 		string $dateTax = '',
@@ -257,8 +259,8 @@ class McpTools
 		return self::json($this->assertOk($this->client->createInvoice(
 			compact(
 				'type', 'partnerName', 'date', 'partnerIco', 'partnerDic', 'partnerStreet', 'partnerCity', 'partnerZip',
-				'partnerId', 'text', 'symVar', 'dateDue', 'dateTax', 'dateAccounting', 'paymentType', 'accountIds', 'accounting',
-				'classificationVAT', 'centre', 'activity', 'contract', 'currency', 'currencyRate', 'note', 'intNote',
+				'partnerId', 'text', 'numberSeries', 'symVar', 'dateDue', 'dateTax', 'dateAccounting', 'paymentType', 'accountIds',
+				'accounting', 'classificationVAT', 'centre', 'activity', 'contract', 'currency', 'currencyRate', 'note', 'intNote',
 			),
 			$items,
 		)));
