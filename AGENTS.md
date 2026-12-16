@@ -25,7 +25,8 @@ Popisuje MCP server pro účetní software Pohoda (mServer XML API).
 - Bajty 0x81, 0x83, 0x88, 0x90 a 0x98 nejsou ve Windows-1250 definované: mServer je do odpovědi zapíše a libxml ji pak nepřečte. Stačí jeden takový záznam v databázi a padá výpis celé agendy.
 - XML namespace schémata: `http://www.stormware.cz/schema/version_2/*.xsd`
 - Kódování: `build()` deklaruje Windows-1250 a převod dělá XMLWriter, `buildRaw()` posílá řetězec beze změny a deklaruje UTF-8. mServer přijímá obojí; azbuka a emoji se neuloží, zpět se přečtou jako `?`.
-- Na Windows s ANSI kódovou stránkou 1252 vrací mServer text bez znaků, které cp1252 nemá (`ř` jako `r`), i u záznamů zapsaných přes `build()`. Souvislost s kódovou stránkou je odhad a není zjištěné, jestli se znaky ztrácejí při ukládání, nebo při čtení.
+- Databáze drží bajty Windows-1250, ale mServer je převádí na Unicode a zpět podle ANSI kódové stránky Windows. Při stránce 1252 proto zápis ztrácí háčky (`ř` se uloží jako `r`) a čtení vrací `ř` jako `ø`, v odpovědi číselnou entitou `&#248;`. `PohodaClient` to obchází v `sendXml()`: požadavek nese bajty Windows-1250 ohlášené jako Windows-1252, takže projdou do databáze beze změny, a v odpovědi se entity vracejí na bajty Windows-1250. Dělá to jen tehdy, když mServer běží na tomtéž počítači (podle hostitele v URL) a jeho ANSI stránka je 1252. Ověřeno 16. 12. 2026 na verzi 11808.4 zápisem, čtením i filtrem podle firmy, proti obsahu databáze přes ODBC.
+- Texty, které skládá sama Pohoda (hlášky v `note`, názvy jako `Príkazem`), o háčky při stránce 1252 přicházejí dál.
 - Atribut `note` v `dat:dataPack` je podle schématu povinný, i když je prázdný
 
 ## Schéma a agendy

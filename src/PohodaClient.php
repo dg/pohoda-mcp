@@ -2,7 +2,7 @@
 
 namespace DG\Pohoda;
 
-use function in_array, is_string;
+use function function_exists, in_array, is_string;
 
 
 /**
@@ -428,8 +428,7 @@ class PohodaClient
 	 */
 	public function sendRawXml(string $innerXml, string $note = ''): Response
 	{
-		$xml = $this->xml->buildRaw($innerXml, $note);
-		return new Response($this->httpPost($this->url . '/xml', $xml));
+		return $this->sendXml($this->xml->buildRaw($innerXml, $note));
 	}
 
 
@@ -443,8 +442,7 @@ class PohodaClient
 	 */
 	private function send(string $rootElement, string $version, array $data, string $note, array $rootAttrs = []): Response
 	{
-		$xml = $this->xml->build($rootElement, $version, $data, $note, $rootAttrs);
-		return new Response($this->httpPost($this->url . '/xml', $xml));
+		return $this->sendXml($this->xml->build($rootElement, $version, $data, $note, $rootAttrs));
 	}
 
 
@@ -550,6 +548,57 @@ class PohodaClient
 
 
 	/********************* Low-level transport ****************d*g**/
+
+
+	private function sendXml(string $xml): Response
+	{
+		$url = $this->url . '/xml';
+		return new Response($this->isServerAnsi1252()
+			? self::decodeAnsi1252($this->httpPost($url, self::encodeAnsi1252($xml)))
+			: $this->httpPost($url, $xml));
+	}
+
+
+	/**
+	 * Does mServer run on this computer and is its ANSI code page Western European?
+	 */
+	private function isServerAnsi1252(): bool
+	{
+		return function_exists('sapi_windows_cp_get')
+			&& sapi_windows_cp_get('ansi') === 1252
+			&& in_array(parse_url($this->url, PHP_URL_HOST), ['localhost', '127.0.0.1'], true);
+	}
+
+
+	/**
+	 * mServer converts texts between Unicode and the Windows-1250 bytes of the database by the ANSI code page.
+	 * When that is 1252, bytes of Windows-1250 declared as Windows-1252 reach the database unchanged.
+	 */
+	private static function encodeAnsi1252(string $xml): string
+	{
+		$doc = new \DOMDocument;
+		if (!@$doc->loadXML($xml)) { // @ mServer explains what is wrong with invalid XML
+			return $xml;
+		}
+		$doc->encoding = 'Windows-1250';
+		return (string) preg_replace('~Windows-1250~', 'Windows-1252', (string) $doc->saveXML(), limit: 1);
+	}
+
+
+	/**
+	 * Reverts the same conversion in a response, where characters unknown to Windows-1250 are numeric references.
+	 */
+	private static function decodeAnsi1252(string $xml): string
+	{
+		$bytes = [];
+		for ($i = 128; $i < 256; $i++) {
+			if (@iconv('Windows-1250', 'UTF-8', chr($i))) { // @ undefined in the code page
+				$char = @iconv('Windows-1252', 'UTF-8', chr($i)); // @ undefined ones are referenced by their code
+				$bytes['&#' . ($char ? mb_ord($char) : $i) . ';'] = chr($i);
+			}
+		}
+		return strtr($xml, $bytes);
+	}
 
 
 	/**
