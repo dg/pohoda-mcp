@@ -9,7 +9,7 @@ Popisuje MCP server pro účetní software Pohoda (mServer XML API).
 - `server.php` -- vstupní bod; skládá MCP server (`mcp/sdk`), registruje `McpTools` se sdíleným `PohodaClient` v kontejneru SDK a obaluje jeho reference handler do `McpToolCallGuard`. Attribute discovery běží nad `src/`. Pokud jsou nastaveny env `POHODA_EXE_PATH` a `POHODA_CONFIG_NAME`, předá se `PohodaClient`u `MServerController` pro lazy autostart mServeru.
 - `src/McpTools.php` -- tenký MCP adaptér s `#[McpTool]` atributy, mapuje MCP parametry na PohodaClient metody
 - `src/McpToolCallGuard.php` -- dekoruje reference handler SDK: `ToolCallException` propouští beze změny, `InvalidArgumentException` předá jako čistou zprávu, jakýkoli jiný `Throwable` obalí jeho třídou a file:line
-- `src/PohodaClient.php` -- HTTP klient pro mServer, doménové metody (createInvoice, createStock, ...), XML stavba přes XmlBuilder. Volitelně drží `MServerController` (přes `setController()`) a před každým HTTP requestem ověřuje, že mServer běží — pokud ne, sám ho přes controller spustí. Při destrukci ho zase zastaví, ale jen pokud ho sám startoval.
+- `src/PohodaClient.php` -- HTTP klient pro mServer, doménové metody (createInvoice, createStock, ...), XML stavba přes XmlBuilder. Volitelně drží `MServerController` (přes `setController()`); když se request k mServeru nepřipojí, spustí ho přes controller a request zopakuje. Při destrukci ho zase zastaví, ale jen pokud ho sám startoval.
 - `src/XmlBuilder.php` -- staví Pohoda XML požadavky pomocí XMLWriter, data jako vnořené PHP pole
 - `src/Response.php` -- parsovaná odpověď z mServeru s `isOk()`, `toArray()`, seznam `ResponseItem`
 - `src/ResponseItem.php` -- jeden záznam z odpovědi s `id`, `state`, `note`, `data`, `isOk()`
@@ -59,7 +59,7 @@ Popisuje MCP server pro účetní software Pohoda (mServer XML API).
 - mServer lze ovládat z CLI: `pohoda.exe /HTTP start|stop|restart "<konfigurace>"`. `stop /f` vynutí ukončení.
 - `pohoda.exe /HTTP list` a `list:xml` empiricky nevracejí nic do stdoutu (aspoň u Pohody 2018) — nelze se na ně spoléhat pro programové zjištění stavu; místo toho polluj `PohodaClient::getStatus()`.
 - `pohoda.exe /HTTP start "<conf>"` z PHP blokuje `exec()` dokud mServer neskončí (pravděpodobně kvůli nezavřenému stdout handle, ale nepotvrzeno). Workaround v `MServerController`: spouštění přes Windows `start "" /B` (`pclose(popen(..., 'r'))`), aby se proces odpojil.
-- **Autostart v `PohodaClient::ensureRunning()`** je rekurzně bezpečný: nastaví `$started = true` **před** voláním `MServerController::start()`. Controller v polling smyčce volá `$client->getStatus()` → `httpRequest()` → `ensureRunning()`, ale `$started` flag rekurzi přeskočí. Při výjimce se flag resetuje, aby další tool call mohl autostart zopakovat.
+- **Autostart v `PohodaClient::httpRequest()`** běží při každém requestu, který se nepřipojí (`CURLE_COULDNT_CONNECT`), takže mServer spustí znovu i poté, co ho mezitím zastavilo jiné sezení nebo skript. Zopakuje se jen request, který mServer nedostal; po timeoutu se už neposílá znovu, protože ho mServer mohl zpracovat. Příznak `$starting` brání rekurzi: controller v polling smyčce volá `$client->getStatus()`, jehož nepřipojený request pak spouštění nezačne znovu.
 - `__destruct` zastaví mServer pouze pokud `$controllerStarted = true`, tj. pokud autostart skutečně proběhl. Pokud mServer už běžel při prvním tool callu, neukončujeme ho.
 
 ## Konvence XML builderu
@@ -73,6 +73,7 @@ Popisuje MCP server pro účetní software Pohoda (mServer XML API).
 ## Testy
 
 - Unit testy v `tests/*.phpt` přes Nette Tester (`tests/McpTools.phpt`, `tests/PohodaClient.phpt`, `tests/Response.phpt`, `tests/XmlBuilder.phpt`). Spouští se `vendor/bin/tester tests`.
+- `tests/MServerAutostart.phpt` místo mServeru spouští vestavěný server PHP (`tests/fixtures/mserver.php`); falešný controller dědí finální `MServerController` díky `dg/bypass-finals`.
 - `tests/bootstrap.php` inicializuje Tester; `tests/output/` je generovaný (neversionovaný).
 - Smoke test MCP serveru přes stdio transport (neprovádí skutečné HTTP volání na mServer, jen inicializuje protocol):
 

@@ -111,8 +111,9 @@ Server se konfiguruje přes proměnné prostředí:
 | `POHODA_EXE_PATH`    | Cesta k `Pohoda.exe` pro autostart mServeru (volitelné) |                     |
 | `POHODA_CONFIG_NAME` | Název konfigurace mServeru pro autostart (volitelné) |                        |
 
-Pokud jsou nastaveny `POHODA_EXE_PATH` a `POHODA_CONFIG_NAME`, server před prvním
-tool callem ověří, že mServer běží — pokud ne, sám ho spustí přes `pohoda.exe /HTTP start`.
+Pokud jsou nastaveny `POHODA_EXE_PATH` a `POHODA_CONFIG_NAME`, server mServer sám spustí
+přes `pohoda.exe /HTTP start`, kdykoli ho tool call najde neběžící, tedy i poté, co ho mezitím
+někdo zastavil.
 Při ukončení MCP serveru ho zase zastaví, ale jen pokud ho sám startoval (pokud
 mServer už běžel, necháme ho běžet). Windows-only (mServer je součást Pohody).
 

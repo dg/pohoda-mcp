@@ -126,7 +126,7 @@ class PohodaClient
 	private readonly string $authHeader;
 	private readonly XmlBuilder $xml;
 	private ?MServerController $controller = null;
-	private bool $started = false;
+	private bool $starting = false;
 	private bool $controllerStarted = false;
 
 
@@ -144,9 +144,8 @@ class PohodaClient
 
 
 	/**
-	 * Enable auto-start of mServer. When set, the client will lazily start the
-	 * mServer before the first HTTP request and stop it on shutdown (only if
-	 * we actually started it, i.e. it wasn't running already).
+	 * Enable auto-start of mServer. When set, the client starts the mServer whenever
+	 * a request finds it not running, and stops it on shutdown if it started it.
 	 */
 	public function setController(MServerController $controller): void
 	{
@@ -538,41 +537,11 @@ class PohodaClient
 	/********************* Low-level transport ****************d*g**/
 
 
-	private function ensureRunning(): void
-	{
-		if ($this->started || $this->controller === null) {
-			return;
-		}
-
-		// Set BEFORE controller->start, which polls getStatus()→httpRequest()→ensureRunning() (infinite recursion otherwise).
-		$this->started = true;
-
-		try {
-			// Quick ping; if mServer already runs, skip the start.
-			$this->httpRequest($this->url . '/status', []);
-			return;
-		} catch (\RuntimeException) {
-			// not up — fall through to controller->start
-		}
-
-		try {
-			fwrite(STDERR, "Pohoda mServer not running, starting...\n");
-			$this->controller->start($this);
-			$this->controllerStarted = true;
-			fwrite(STDERR, "Pohoda mServer ready.\n");
-		} catch (\Throwable $e) {
-			$this->started = false;  // reset so next call retries
-			throw $e;
-		}
-	}
-
-
 	/**
 	 * @param list<string> $headers
 	 */
 	private function httpRequest(string $url, array $headers, ?string $postBody = null): string
 	{
-		$this->ensureRunning();
 		$ch = curl_init($url);
 		$opts = [
 			CURLOPT_RETURNTRANSFER => true,
@@ -587,6 +556,10 @@ class PohodaClient
 		curl_setopt_array($ch, $opts);
 
 		$response = curl_exec($ch);
+		if (curl_errno($ch) === CURLE_COULDNT_CONNECT && $this->controller && !$this->starting) {
+			$this->startServer();
+			$response = curl_exec($ch);
+		}
 		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 		$error = curl_error($ch);
 
@@ -598,6 +571,21 @@ class PohodaClient
 		}
 
 		return $response;
+	}
+
+
+	private function startServer(): void
+	{
+		// the controller polls getStatus() while starting, which must not start it again
+		$this->starting = true;
+		try {
+			fwrite(STDERR, "Pohoda mServer not running, starting...\n");
+			$this->controller?->start($this);
+			$this->controllerStarted = true;
+			fwrite(STDERR, "Pohoda mServer ready.\n");
+		} finally {
+			$this->starting = false;
+		}
 	}
 
 
